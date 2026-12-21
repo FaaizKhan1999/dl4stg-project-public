@@ -1,0 +1,32 @@
+# GRIN on the movements graph (src/models/grin.py), Task A only: forward and backward transition
+# matrices of the training-period movements (as Graph WaveNet). Graph ablation vs grin_none.
+#   python scripts/train_model.py --model grin_movements --task A --select
+# Training as grin_none.yaml (2 passes per epoch, batch 8 days). Grid SIMPLEST FIRST, at most 6:
+# hidden (32, 64) x diffusion order (1, 2) at dropout 0, plus dropout 0.1 at the smallest and the
+# largest setting (8 combinations would not fit). Epoch cap 80; a setting is stopped at 15 minutes.
+model: grin_movements
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 8
+  max_epochs: 80
+  patience: 8
+  loss: wape
+  huber_delta: 1.0
+  threads: 1
+  max_minutes: 15
+seeds:
+  A: [0, 1, 2]
+train_seeds:
+  A: [0, 1, 2]
+tasks:
+  A:
+    default: {hidden: 32, order: 1, dropout: 0.0, passes: 2}
+    grid:
+      - {hidden: 32, order: 1, dropout: 0.1, passes: 2}
+      - {hidden: 32, order: 1, dropout: 0.0, passes: 2}
+      - {hidden: 32, order: 2, dropout: 0.0, passes: 2}
+      - {hidden: 64, order: 1, dropout: 0.0, passes: 2}
+      - {hidden: 64, order: 2, dropout: 0.1, passes: 2}
+      - {hidden: 64, order: 2, dropout: 0.0, passes: 2}

@@ -1,0 +1,33 @@
+# GRIN, identity adjacency (src/models/grin.py), Task A only: a bidirectional per-approach graph
+# RNN with nothing shared between approaches. Graph ablation: grin_none vs grin_movements.
+#   python scripts/train_model.py --model grin_none --task A --select
+# One sample = one day [52 bins, 22 approaches]; every epoch = 2 passes over the training days
+# with new synthetic hidden blocks (+ whole approach-days with probability 0.1): GRIN runs 52
+# recurrent steps in each direction, ~4 s per seed-epoch at 2 passes (hidden 32, movements),
+# so 8 passes would not fit the 15-minute limit per setting. 3 training seeds, each predicting all
+# 3 frozen mask seeds; pooled validation error over val1 + val2. Grid SIMPLEST FIRST; the diffusion
+# order has no effect without supports. Epoch cap 80; a setting is stopped at 15 minutes.
+model: grin_none
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 8
+  max_epochs: 80
+  patience: 8
+  loss: wape
+  huber_delta: 1.0
+  threads: 1
+  max_minutes: 15
+seeds:
+  A: [0, 1, 2]
+train_seeds:
+  A: [0, 1, 2]
+tasks:
+  A:
+    default: {hidden: 32, order: 1, dropout: 0.0, passes: 2}
+    grid:
+      - {hidden: 32, order: 1, dropout: 0.1, passes: 2}
+      - {hidden: 32, order: 1, dropout: 0.0, passes: 2}
+      - {hidden: 64, order: 1, dropout: 0.1, passes: 2}
+      - {hidden: 64, order: 1, dropout: 0.0, passes: 2}

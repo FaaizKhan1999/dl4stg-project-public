@@ -1,0 +1,24 @@
+# MLP, Task A, trained with the WAPE loss (chunk 5 reference for the U-Net).
+#   python scripts/train_model.py --model mlp --task A --config configs/models/wape/mlp_taskA.yaml
+# Settings fixed at the earlier (Huber) selection (hidden 32, weight decay 1e-3; commit 5742fb0);
+# only the epoch count is chosen, by early stopping on val1 + val2. 3 TRAINING seeds, each model
+# predicting all 3 frozen mask seeds, as for the U-Net (the Huber run had one model per mask
+# seed). The run is model_A_mlp@wape on the leaderboard.
+model: mlp
+train:
+  lr: 0.001
+  weight_decay: 0.001
+  grad_clip: 1.0
+  batch_size: 256
+  max_epochs: 80
+  patience: 4
+  loss: wape
+  huber_delta: 1.0
+  threads: 1
+seeds:
+  A: [0, 1, 2]
+train_seeds:
+  A: [0, 1, 2]
+tasks:
+  A:
+    default: {hidden: 32}

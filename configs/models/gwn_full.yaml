@@ -1,0 +1,33 @@
+# Graph WaveNet, graph variant "full" (src/models/gwnet.py), Task C only. The three variants
+# gwn_none / gwn_movements / gwn_full share everything but the graph and are tuned and tested
+# the same way (graph ablation).
+#   python scripts/train_model.py --model gwn_full --task C --select
+# 3 training seeds per setting; pooled-validation rule (fits on train_tune, val1 + val2).
+# batch_size = origin bins per batch (each with all 22 approaches). max_epochs 20 bounds the
+# largest setting (32 channels, 2 blocks: ~26 s per epoch for 3 seeds) below 10 minutes.
+# Grid SIMPLEST FIRST: fewer channels / blocks, more dropout, lower learning rate.
+model: gwn_full
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 32
+  max_epochs: 20
+  patience: 4
+  loss: huber
+  huber_delta: 1.0
+  threads: 1
+seeds:
+  C: [0, 1, 2]
+tasks:
+  C:
+    default: {channels: 16, blocks: 1, dropout: 0.1}
+    grid:
+      - {channels: 16, blocks: 1, dropout: 0.1, lr: 0.001}
+      - {channels: 16, blocks: 1, dropout: 0.0, lr: 0.001}
+      - {channels: 16, blocks: 1, dropout: 0.1, lr: 0.003}
+      - {channels: 16, blocks: 2, dropout: 0.1, lr: 0.001}
+      - {channels: 32, blocks: 1, dropout: 0.1, lr: 0.001}
+      - {channels: 32, blocks: 1, dropout: 0.0, lr: 0.001}
+      - {channels: 32, blocks: 2, dropout: 0.1, lr: 0.001}
+      - {channels: 32, blocks: 2, dropout: 0.1, lr: 0.003}

@@ -1,0 +1,27 @@
+# PEMS08 external validation (chunk 12): shortest-road-distance kernel graph + adaptive part; Lahore's selected setting, copied unchanged from
+# configs/models/wape/gwn_full.yaml; only the epoch count is chosen (val1 + val2, fits on days 1-28),
+# final refit on days 1-35, 3 seeds.  DL4STG_DATASET=pems08 python scripts/train_model.py --model gwn_full --task C --config configs/external/pems08/gwn_full.yaml
+#
+# gwn_full, Task C, trained with the WAPE loss (chunk 4c: Task C consolidated under the WAPE loss).
+#   python scripts/train_model.py --model gwn_full --task C --config configs/models/wape/gwn_full.yaml
+# Settings fixed at the earlier (Huber-loss) selection (8-setting grid, commit 831c4e6); only the epoch count is chosen,
+# by early stopping on the pooled validation error over val1 + val2 (3 seeds, fits on
+# train_tune), capped at 40 epochs. Final refit on train (6 Sep - 10 Oct), 3 seeds. The run is
+# model_C_gwn_full@wape on the leaderboard.
+model: gwn_full
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 16   # PEMS08: halved from the Lahore setting (32) to cut peak memory (chunk 12)
+  max_epochs: 40
+  patience: 4
+  loss: wape
+  huber_delta: 1.0
+  threads: 1
+  max_minutes: 15   # PEMS08: the 15-minute rule per setting (best epoch so far kept, flagged)
+seeds:
+  C: [0, 1, 2]
+tasks:
+  C:
+    default: {channels: 32, blocks: 1, dropout: 0.1, lr: 0.001}

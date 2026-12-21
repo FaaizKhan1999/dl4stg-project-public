@@ -1,0 +1,27 @@
+# 3-D U-Net, time as an axis, spatial kernel 3 (src/models/unet.py), Task A only; see unet3d_1.yaml.
+#   python scripts/train_model.py --model unet3d_3 --task A --select
+# ONE best-guess setting (no grid): on the full 26 x 18 grid a 3 x 3 x 3 U-Net at base 16 takes
+# ~98 s per seed-epoch (8 passes), i.e. hours for 3 seeds; at base 8 and 2 passes per epoch it
+# takes ~10 s per seed-epoch, so even the single setting reaches the 15-minute limit
+# (max_minutes; best epoch so far kept) before the 80-epoch cap. Dropout 0 (as selected for unet_1x1).
+model: unet3d_3
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 4
+  max_epochs: 80
+  patience: 8
+  loss: wape
+  huber_delta: 1.0
+  threads: 4
+  max_minutes: 15
+seeds:
+  A: [0, 1, 2]
+train_seeds:
+  A: [0, 1, 2]
+tasks:
+  A:
+    default: {base: 8, dropout: 0.0, passes: 2}
+    grid:
+      - {base: 8, dropout: 0.0, passes: 2}

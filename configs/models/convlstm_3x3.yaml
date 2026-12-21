@@ -1,0 +1,32 @@
+# ConvLSTM on the cropped 500 m grid, kernel 3x3 (src/models/convlstm.py), Task C only. The two
+# variants convlstm_1x1 / convlstm_3x3 share everything but the kernel size and are tuned and
+# tested the same way (spatial ablation; the other one has 1x1 kernels: no information between cells).
+#   python scripts/train_model.py --model convlstm_3x3 --task C --select
+# 3 training seeds per setting; pooled-validation rule (fits on train_tune, val1 + val2).
+# batch_size = origin bins per batch (each a 26 x 18 grid). threads 4: two variants run side by
+# side on 8 cores; results are reproducible for a fixed thread count.
+# Grid SIMPLEST FIRST: smaller hidden / fewer layers, more dropout. Shrunk from 8 to 3 settings
+# under the 10-minute rule: the first 3x3 setting (hidden 16, 1 layer) took 820 s with the two
+# variants side by side and every setting ran to the 20-epoch cap, so 2 layers (about twice the
+# time) were dropped, and hidden 32 kept only without dropout (dropout 0 was ahead on validation
+# at hidden 16 in the 1x1 run). Same grid for both variants.
+model: convlstm_3x3
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 32
+  max_epochs: 20
+  patience: 4
+  loss: huber
+  huber_delta: 1.0
+  threads: 4
+seeds:
+  C: [0, 1, 2]
+tasks:
+  C:
+    default: {hidden: 16, layers: 1, dropout: 0.1}
+    grid:
+      - {hidden: 16, layers: 1, dropout: 0.1}
+      - {hidden: 16, layers: 1, dropout: 0.0}
+      - {hidden: 32, layers: 1, dropout: 0.0}

@@ -1,0 +1,26 @@
+# TCN correction of ridge_ar_l1 (src/models/corr_c.py), Task C only, WAPE loss.
+#   python scripts/train_model.py --model tcn_corr --task C --select --config configs/models/wape/tcn_corr.yaml
+# tcn@wape's setting (configs/models/wape/tcn.yaml) + ridge_ar_l1's forecast (alpha 1e-3, its
+# selected penalty, fitted on the same fit period) as an input feature per horizon; the network
+# predicts the residual (true - ridge_ar_l1), starting at 0. Training cases use cross-fitted ridge
+# forecasts (5 contiguous day-blocks; chunk 8c), validation and test the full-period ridge. Only the epoch count is chosen on
+# validation (early stopping on the pooled validation error over val1 + val2, 3 training seeds).
+model: tcn_corr
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 256
+  max_epochs: 40
+  patience: 4
+  loss: wape
+  huber_delta: 1.0
+  threads: 1
+  max_minutes: 15
+seeds:
+  C: [0, 1, 2]
+tasks:
+  C:
+    default: {hidden: 32, layers: 1, dropout: 0.0, emb_dim: 0, ridge_alpha: 0.001, crossfit: true}
+    grid:
+      - {hidden: 32, layers: 1, dropout: 0.0, emb_dim: 0, ridge_alpha: 0.001, crossfit: true}

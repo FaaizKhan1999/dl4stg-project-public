@@ -1,0 +1,33 @@
+# Masked U-Net v2, correction, 1x1 variant (src/models/unet.py), Task A only. unet2_corr_1x1 /
+# unet2_corr_3x3 differ only in the convolutions (spatial ablation).
+#   python scripts/train_model.py --model unet2_corr_1x1 --task A --select
+# v1 inputs + the hybrid's and linear interpolation's fills (from the visible bins only, recomputed
+# for every synthetic mask); the output is a correction added to the hybrid's fill. Every epoch =
+# 8 passes over the training days with new hidden blocks. 3 training seeds, each predicting all 3
+# frozen mask seeds; selection by the pooled validation error over val1 + val2. Grid SIMPLEST FIRST
+# (smaller, more dropout); lr 1e-3 as selected for both v1 variants. Epoch cap 80; a grid setting
+# is stopped at 15 minutes (max_minutes; best epoch so far kept).
+model: unet2_corr_1x1
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 4
+  max_epochs: 80
+  patience: 8
+  loss: wape
+  huber_delta: 1.0
+  threads: 4
+  max_minutes: 15
+seeds:
+  A: [0, 1, 2]
+train_seeds:
+  A: [0, 1, 2]
+tasks:
+  A:
+    default: {base: 32, dropout: 0.0}
+    grid:
+      - {base: 32, dropout: 0.1}
+      - {base: 32, dropout: 0.0}
+      - {base: 64, dropout: 0.1}
+      - {base: 64, dropout: 0.0}

@@ -1,0 +1,26 @@
+# ConvLSTM v2, kernel 1x1 (src/models/convlstm2.py), Task C only: one set of weights shared by the
+# 4 heading slots (a batch dimension) and road-feature planes. convlstm2_1x1 / convlstm2_3x3
+# differ only in the kernel size (spatial ablation).
+#   python scripts/train_model.py --model convlstm2_1x1 --task C --select
+# No grid search: the setting v1 selected (hidden 32, 1 layer, dropout 0, lr 1e-3, Huber loss as
+# in v1, so v2 vs v1 isolates the fairness fixes); only the epoch count is chosen, by early
+# stopping on the pooled validation error (3 seeds), capped at 40 epochs (v1 stopped at 20 while
+# still improving). Final refit on train with 3 seeds. threads 4 (reproducible per thread count).
+model: convlstm2_1x1
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 32
+  max_epochs: 40
+  patience: 4
+  loss: huber
+  huber_delta: 1.0
+  threads: 4
+seeds:
+  C: [0, 1, 2]
+tasks:
+  C:
+    default: {hidden: 32, layers: 1, dropout: 0.0}
+    grid:
+      - {hidden: 32, layers: 1, dropout: 0.0}

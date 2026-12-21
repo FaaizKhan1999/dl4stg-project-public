@@ -1,0 +1,26 @@
+# MLP correction of ridge_ar_l1 (src/models/corr_c.py), Task C only, WAPE loss.
+#   python scripts/train_model.py --model mlp_corr --task C --select --config configs/models/wape/mlp_corr.yaml
+# mlp@wape's selected setting (hidden 32, weight decay 1e-3; configs/models/mlp.yaml) +
+# ridge_ar_l1's forecast (alpha 1e-3, fitted on the same fit period) as H more inputs; the network
+# predicts the residual (true - ridge_ar_l1), starting at 0. Training cases use cross-fitted ridge
+# forecasts (5 contiguous day-blocks; chunk 8c), validation and test the full-period ridge. Only the epoch count is chosen on
+# validation (early stopping on the pooled validation error over val1 + val2, 3 training seeds).
+model: mlp_corr
+train:
+  lr: 0.001
+  weight_decay: 0.001
+  grad_clip: 1.0
+  batch_size: 256
+  max_epochs: 30
+  patience: 4
+  loss: wape
+  huber_delta: 1.0
+  threads: 1
+  max_minutes: 15
+seeds:
+  C: [0, 1, 2]
+tasks:
+  C:
+    default: {hidden: 32, layers: 1, ridge_alpha: 0.001, crossfit: true}
+    grid:
+      - {hidden: 32, layers: 1, ridge_alpha: 0.001, crossfit: true}

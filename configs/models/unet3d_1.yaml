@@ -1,0 +1,33 @@
+# 3-D U-Net, time as an axis, spatial kernel 1 (src/models/unet.py), Task A only. unet3d_1 /
+# unet3d_3 differ only in the spatial kernel (3 x 1 x 1 vs 3 x 3 x 3): spatial ablation.
+#   python scripts/train_model.py --model unet3d_1 --task A --select
+# Input [52 bins, H, W] per channel (v1 per-bin inputs + the hybrid fill); predicts the full
+# deviation. 3 training seeds x 3 frozen mask seeds; pooled validation error over val1 + val2.
+# passes: 2 per epoch (not 8): unet3d_3 runs at ~98 s per seed-epoch with 8 passes at base 16, so
+# both 3-D variants use 2 passes (the same amount of training per epoch). Grid SIMPLEST FIRST
+# (smaller, more dropout): base (8, 16) x dropout (0.1, 0). Epoch cap 80; a grid setting is
+# stopped at 15 minutes (max_minutes; best epoch so far kept).
+model: unet3d_1
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 4
+  max_epochs: 80
+  patience: 8
+  loss: wape
+  huber_delta: 1.0
+  threads: 4
+  max_minutes: 15
+seeds:
+  A: [0, 1, 2]
+train_seeds:
+  A: [0, 1, 2]
+tasks:
+  A:
+    default: {base: 16, dropout: 0.0, passes: 2}
+    grid:
+      - {base: 8, dropout: 0.1, passes: 2}
+      - {base: 8, dropout: 0.0, passes: 2}
+      - {base: 16, dropout: 0.1, passes: 2}
+      - {base: 16, dropout: 0.0, passes: 2}

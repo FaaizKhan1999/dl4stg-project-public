@@ -1,0 +1,22 @@
+# convlstm2_1x1, Task C, trained with the WAPE loss (chunk 4c: Task C consolidated under the WAPE loss).
+#   python scripts/train_model.py --model convlstm2_1x1 --task C --config configs/models/wape/convlstm2_1x1.yaml
+# Settings fixed at the earlier (Huber-loss) selection (no grid; v1's selection, commit 5743426); only the epoch count is chosen,
+# by early stopping on the pooled validation error over val1 + val2 (3 seeds, fits on
+# train_tune), capped at 40 epochs. Final refit on train (6 Sep - 10 Oct), 3 seeds. The run is
+# model_C_convlstm2_1x1@wape on the leaderboard.
+model: convlstm2_1x1
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 32
+  max_epochs: 40
+  patience: 4
+  loss: wape
+  huber_delta: 1.0
+  threads: 4
+seeds:
+  C: [0, 1, 2]
+tasks:
+  C:
+    default: {hidden: 32, layers: 1, dropout: 0.0, lr: 0.001}

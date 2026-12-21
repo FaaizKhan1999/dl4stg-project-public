@@ -1,0 +1,37 @@
+# Dummy MLP (src/models/mlp.py): a smoke test of the learned-model pipeline.
+#   python scripts/train_model.py --model mlp --task A B C [--select]
+# `train` goes to TrainConfig (src/models/train.py); task entries are model hyperparameters and
+# may also override `train` keys. Grids are ordered SIMPLEST FIRST (ties within 0.1% of the best
+# pooled validation error go to the earlier entry).
+model: mlp
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 256
+  max_epochs: 30
+  patience: 4
+  loss: huber          # huber | mse (normalised deviation) | wape (counts, as scored); observed bins only
+  huber_delta: 1.0
+  threads: 1
+seeds:                 # A: one model per frozen mask seed; B: seed of every fold's model
+  A: [0, 1, 2]
+  B: [0]
+  C: [0, 1, 2]       # Task C: 3 training seeds (per-seed mean +- std; <model>_ens = their average)
+tasks:
+  A:                   # 2 batches per epoch, so more epochs before early stopping
+    default: {hidden: 64, max_epochs: 80}
+    grid:
+      - {hidden: 32, weight_decay: 0.001, max_epochs: 80}
+      - {hidden: 64, max_epochs: 80}
+  B:
+    default: {hidden: 64, extra_sites: 0}
+    grid:
+      - {hidden: 32, weight_decay: 0.001}
+      - {hidden: 64}
+      - {hidden: 64, extra_sites: 1}
+  C:                   # loss choice by validation, the other settings fixed at the selection of
+    default: {hidden: 64}   # the earlier grid ({hidden: 32, wd 1e-3} over {hidden: 64}, commit 6693bac)
+    grid:
+      - {hidden: 32, weight_decay: 0.001, loss: huber}
+      - {hidden: 32, weight_decay: 0.001, loss: wape}

@@ -1,0 +1,27 @@
+# Pooled GRU forecaster, Task C only (src/models/gru.py, shared parts in src/models/seq.py).
+#   python scripts/train_model.py --model gru --task C --select
+# 3 training seeds per setting; selection by the pooled validation error summed over the seeds
+# (fits on train_tune, val1 + val2). Grid SIMPLEST FIRST: no embedding before embedding, then
+# smaller / shallower, no dropout, lower learning rate. Reduced grid (chunk 3): the setting selected in the first
+# run (12-setting grid, see git history) plus at most 3 neighbours.
+model: gru
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 256
+  max_epochs: 40
+  patience: 4
+  loss: huber
+  huber_delta: 1.0
+  threads: 1
+seeds:
+  C: [0, 1, 2]
+tasks:
+  C:
+    default: {hidden: 32, layers: 1, dropout: 0.1, emb_dim: 0, lr: 0.001}
+    grid:
+      - {hidden: 32, layers: 1, dropout: 0.1, emb_dim: 0, lr: 0.001}   # selected in the first run
+      - {hidden: 32, layers: 1, dropout: 0.0, emb_dim: 0, lr: 0.001}
+      - {hidden: 32, layers: 1, dropout: 0.1, emb_dim: 0, lr: 0.003}
+      - {hidden: 64, layers: 1, dropout: 0.1, emb_dim: 0, lr: 0.001}

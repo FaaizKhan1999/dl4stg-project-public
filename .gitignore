@@ -1,0 +1,31 @@
+# Public code release: no data, results, report or rendered outputs
+/data/
+/results/
+/docs/
+/.build/
+*.pdf
+*.html
+*.gif
+*.png
+
+# data and model files, in case they are written elsewhere
+*.parquet
+*.csv
+*.xlsx
+*.npz
+*.pt
+*.ckpt
+
+# Python / environments
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.env
+
+# Editors / OS
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,34 @@
+# PEMS08 external validation (chunk 12, Task A): grin_none_corr's Lahore setting (configs/models/grin_none_corr.yaml),
+# no graph.
+# Only the epoch count is chosen; final refit on days 1-35, 3 training seeds x 3 mask seeds.
+#   DL4STG_DATASET=pems08 python scripts/train_model.py --model grin_none_corr --task A --config configs/external/pems08/grin_none_corr.yaml
+#
+# GRIN, identity adjacency, hybrid correction (src/models/grin.py), Task A only.
+#   python scripts/train_model.py --model grin_none_corr --task A --select
+# grin_none plus linear interpolation's and the hybrid's fills (from the visible bins only,
+# recomputed for every synthetic mask, as in unet2_corr) as input features; the output is a
+# correction added to the hybrid's fill (target: true - hybrid deviation). The setting is
+# grin_none's selected one (hidden 64, order 1, dropout 0.1, 2 passes); only the epoch count is
+# chosen on validation (early stopping on the pooled validation error over val1 + val2, 3 training
+# seeds). Epoch cap 120; stopped at 15 minutes (best epoch so far kept).
+model: grin_none_corr
+train:
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  batch_size: 8
+  max_epochs: 120
+  patience: 8
+  loss: wape
+  huber_delta: 1.0
+  threads: 1
+  max_minutes: 15
+seeds:
+  A: [0, 1, 2]
+train_seeds:
+  A: [0, 1, 2]
+tasks:
+  A:
+    default: {hidden: 64, order: 1, dropout: 0.1, passes: 2}
+    grid:
+      - {hidden: 64, order: 1, dropout: 0.1, passes: 2}

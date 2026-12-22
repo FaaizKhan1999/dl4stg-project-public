@@ -65,25 +65,30 @@ def white_map(ax, data, bounds, scale=1.0):
 
 
 # ------------------------------------------------------------------ Fig. 1
-def overlay(cx, zoom_site: int = 3729):
+def overlay(cx, zoom_site: int = 3729, inset_rect=(0.47, 0.02, 0.52, 0.42), legend_loc="upper left",
+            label_dx: dict | None = None, height: float = 4.3):
+    """label_dx: per-site x offset of the id label in metres (default -250, left of the node;
+    a positive offset puts the label right of the node, left-aligned)."""
     from src.grid.build import CHANNELS
     from src.viz import maps as Mp
     from src.viz.representations import SEQ, _cell_patches
     with small():
-        fig, ax = plt.subplots(figsize=(WIDTH, 4.3), layout="constrained")
+        fig, ax = plt.subplots(figsize=(WIDTH, height), layout="constrained")
         white_map(ax, cx.d, cx.bounds)
         _cell_patches(ax, cx.cells, lw=0.3, z=2)
         Mp.draw_edges(ax, cx.G, cx.nodes, color=INK, alpha=0.35, wscale=3.5)
         Mp.draw_nodes(ax, cx.nodes, size=14, arrows=False)
         for sid, g in cx.nodes.groupby("site_id"):
             r = g.iloc[0]
-            ax.text(r["sx"] - 250, r["sy"], str(sid), fontsize=MIN_PT, ha="right", va="center", zorder=12,
+            dx = (label_dx or {}).get(sid, -250)
+            ax.text(r["sx"] + dx, r["sy"], str(sid), fontsize=MIN_PT, ha="right" if dx < 0 else "left", va="center",
+                    zorder=12,
                     bbox=dict(boxstyle="round,pad=0.1", fc=SURFACE, ec="none", alpha=0.85))
         n = cx.nodes[cx.nodes["site_id"] == zoom_site]
         sx, sy = n["sx"].iloc[0], n["sy"].iloc[0]
         half = 330
         ib = (sx - half, sy - half, sx + half, sy + half)
-        ins = ax.inset_axes([0.47, 0.02, 0.52, 0.42])
+        ins = ax.inset_axes(list(inset_rect))
         white_map(ins, cx.d, ib, scale=2.5)
         cell = cx.cells[cx.cells["approaches"].apply(lambda v: any(x.startswith(str(zoom_site)) for x in v))]
         cell.plot(ax=ins, color=SEQ[3], alpha=0.25, edgecolor=INK, linewidth=1.2, zorder=3)
@@ -107,7 +112,7 @@ def overlay(cx, zoom_site: int = 3729):
                                ("input only / new camera", Mp.CATEGORY_COLOR["input only"], "node"),
                                ("movement edge", INK, 1.5)])
         h.append(plt.Rectangle((0, 0), 1, 1, fc=SEQ[2], ec=INK, alpha=0.75, label="occupied 500 m cell"))
-        ax.legend(handles=h, loc="upper left", frameon=True, facecolor=SURFACE, framealpha=0.9,
+        ax.legend(handles=h, loc=legend_loc, frameon=True, facecolor=SURFACE, framealpha=0.9,
                   handlelength=1.2, borderpad=0.3, labelspacing=0.25)
         return _save(fig, "c_grid_vs_graph_overlay")
 
